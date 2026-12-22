@@ -95,3 +95,17 @@ header{padding:0 56px}h1{font-size:clamp(38px,11vw,84px)}
 @keyframes spin{from{transform:rotateY(0)}to{transform:rotateY(-360deg)}}
 @keyframes beat{to{scale:1.08}}
 video{width:min(100%,calc(58dvh * var(--r,1.33)));aspect-ratio:var(--r,1.33);height:auto;max-height:none!important}
+body.touch #native{width:100%;font:400 21px 'Lilita One',sans-serif;padding:16px;background:linear-gradient(100deg,#ff5fa8,#8b6bff);color:#fff;border:0}
+body.touch #start{width:auto;font:600 15px Fredoka,sans-serif;padding:10px 16px;background:#ffffff20;box-shadow:inset 1px 1px 1px #fff9;animation:none}
+.glass{border:1px solid #ffffff55;box-shadow:0 0 30px #ff4fd855,0 0 70px #35e6ff33,inset 1px 1px 1px #fffc,inset 0 0 30px #ffffff30}
+/* intro liquid glass cyberpunk */
+.intro,.intro.dark{color:#fff;background:linear-gradient(160deg,#2a0845,#8a1c7c 45%,#ff5fa8 75%,#35c9ff)}
+.intro:before,.intro:after{content:"";position:absolute;width:75vmax;height:75vmax;border-radius:50%;background:radial-gradient(#ff4fd8cc,transparent 65%);top:-30vmax;left:-25vmax;animation:amb 6s ease-in-out infinite alternate}
+.intro:after{background:radial-gradient(#35e6ffcc,transparent 65%);top:auto;left:auto;bottom:-30vmax;right:-25vmax;animation-delay:-3s}
+@keyframes amb{to{transform:translate(18vmax,12vmax) scale(1.3)}}
+.scene{z-index:1}
+.intro h2{text-shadow:0 0 12px #ff4fd8,0 0 34px #ff4fd8,3px 0 #35e6ff88}
+.intro p,.demo>div,.cam h2{padding:.4em 1em;border-radius:32px;background:#ffffff1f;border:1px solid #fff6;backdrop-filter:blur(14px) saturate(1.8);-webkit-backdrop-filter:blur(14px) saturate(1.8);box-shadow:inset 1px 1px 2px #fff,0 0 30px #ff4fd866}
+.intro .s{background:#ffffff2e;border:1px solid #fff8;border-radius:16px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:inset 1px 1px 2px #fff,0 0 28px #35e6ff88}
+.intro .s i{border-radius:10px}
+.intro .go{background:#ffffff2b;border:1px solid #fff9;box-shadow:inset 2px 2px 3px #fff,0 0 40px #ff4fd8}
