@@ -121,3 +121,5 @@ body.touch #start{order:-1;width:100%}body.touch #native{font-size:15px;padding:
 .kartu img{max-width:100%;max-height:52dvh;border-radius:16px;box-shadow:0 14px 40px #0009;animation:naik 1s .2s cubic-bezier(.2,.9,.3,1.2) both}
 .kartu .row{justify-content:center;margin-top:12px}.kartu button{color:#fff}.kartu button.main{color:#1b1533;font-size:18px}.kartu .x{position:absolute;top:10px;right:10px;padding:6px 13px}
 @keyframes muncul{from{opacity:0}}@keyframes naik{from{opacity:0;transform:translateY(80px) scale(.7)}}
+body.touch .stage,body.touch #start,body.touch #mirror,body.touch #flip,body.touch label:has(#timer),body.touch #timer{display:none}
+body.touch #shoot:not([hidden]){display:block}body.touch #native{width:100%;font:400 24px 'Lilita One';padding:20px;color:#fff;border:0;background:linear-gradient(100deg,#ff5fa8,#8b6bff)}
