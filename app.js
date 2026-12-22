@@ -8,7 +8,7 @@ function grade(src,[,b,k,s,w,l]){const o=mk(src.width,src.height),g=o.getContext
 for(let i=0;i<p.length;i+=4){const y=.3*p[i]+.59*p[i+1]+.11*p[i+2];for(let j=0;j<3;j++){let n=y+(p[i+j]-y)*s;n=(n*b-128)*k+128+(j==0?w:j==2?-w:0);p[i+j]=n*(1-l/255)+l}}g.putImageData(d,0,0);return o}
 function preset(name,n,color,color2,deco){const o=mk(1200,n==1?1500:1800),g=o.getContext('2d');const gr=g.createLinearGradient(0,0,o.width,o.height);gr.addColorStop(0,color);gr.addColorStop(1,color2);g.fillStyle=gr;g.fillRect(0,0,o.width,o.height);
 const slots=n==1?[[60,60,1080,1240]]:[0,1,2].map(i=>[150,60+i*540,900,510]);g.font='70px sans-serif';for(let y=80,i=0;y<o.height;y+=230,i++){g.fillText(deco,i%2?25:50,y);g.fillText(deco,o.width-(i%2?95:120),y+110)}slots.forEach(r=>g.clearRect(...r));
-g.fillStyle='#1b1533';g.font='600 60px Outfit,sans-serif';g.textAlign='center';g.fillText('DewaFoto',600,o.height-60);return{name,img:o,slots,w:o.width,h:o.height}}
+g.fillStyle='#1b1533';g.font='80px "Lilita One",sans-serif';g.textAlign='center';g.fillText('DEWA FOTO',600,o.height-60);return{name,img:o,slots,w:o.width,h:o.height}}
 // Cari lubang transparan pada template PNG
 function holes(img){const s=Math.min(1,300/Math.max(img.width,img.height)),W=Math.round(img.width*s),H=Math.round(img.height*s),g=mk(W,H).getContext('2d');g.drawImage(img,0,0,W,H);
 const a=g.getImageData(0,0,W,H).data,seen=new Uint8Array(W*H),out=[];
@@ -21,7 +21,7 @@ function thumb(row,el,label,fn){const b=document.createElement('button');if(el.t
 const mark=b=>{[...b.parentNode.children].forEach(e=>e.classList.toggle('on',e==b))};
 function addFrame(f){const i=new Image;i.src=f.img.toDataURL?f.img.toDataURL():f.img.src;const b=thumb('#frames',i,f.name,b=>{if(busy)return;frame=f;mark(b)});if(!frame){frame=f;mark(b)}}
 async function init(){let data={frames:[],stickers:[]};try{data=await(await fetch('data.json?'+Date.now())).json()}catch(e){}
-for(const f of data.frames){try{const img=await load(f.src),slots=holes(img);if(slots.length)addFrame({name:f.name,img,slots,w:img.width,h:img.height})}catch(e){}}
+for(const f of data.frames){try{let img=await load(f.src);const slots=f.slots||holes(img),w=img.width,h=img.height;if(f.slots){const o=mk(w,h),g=o.getContext('2d');g.drawImage(img,0,0);for(const r of slots)if(g.getImageData(r[0]+r[2]/2,r[1]+r[3]/2,1,1).data[3]>40)g.clearRect(...r);img=o}if(slots.length)addFrame({name:f.name,img,slots,w,h})}catch(e){}}
 for(const p of[['Mimpi',3,'#f6f0ff','#cdb8ff','✨'],['Manis',3,'#ffd9ea','#ff9ec7','💖'],['Langit',1,'#dff6ff','#9fd8ff','⭐'],['Bunga',3,'#fff3d6','#ffc6b0','🌸']])addFrame(preset(...p));
 for(const e of['💖','✨','🌸','🎀','😎','👑','🦋','⭐'])thumb('#stickers',e,e,()=>{const o=mk(200,200),g=o.getContext('2d');g.font='160px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(e,100,112);add(o)});
 for(const s of data.stickers){try{const img=await load(s.src);thumb('#stickers',img.cloneNode(),'Stiker',()=>add(img))}catch(e){}}
@@ -53,4 +53,4 @@ $('#save').onclick=()=>{draw(true);save([[c,'photobooth.jpg']]);draw()};
 $('#raw').onclick=()=>save(shots.map((s,i)=>[s,`foto-mentah-${i+1}.jpg`]));
 $('#again').onclick=()=>{$('#edit').hidden=true;$('#shoot').hidden=false};
 $('#flip').onclick=()=>{if(busy)return;facing=facing=='user'?'environment':'user';camera()};
-init();camera();
+document.fonts.load('80px "Lilita One"').catch(()=>{}).then(init);camera();

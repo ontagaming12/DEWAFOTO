@@ -1,14 +1,35 @@
 <!doctype html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Admin Photobooth</title><link rel="stylesheet" href="style.css">
 <main><h1>Admin</h1><section class="glass"><div class="row"><input id="repo" placeholder="username/nama-repo"><input id="token" type="password" placeholder="Token GitHub"><button id="in" class="main">Masuk</button></div><div id="msg" role="status"></div></section>
-<section class="glass" id="panel" hidden><div class="row"><select id="type"><option value="frames">Template</option><option value="stickers">Stiker</option></select><input type="file" id="file" accept="image/png"><button id="up" class="main">Unggah</button></div><div id="list" class="row"></div></section></main>
+<section class="glass" id="panel" hidden><div class="row"><select id="type"><option value="frames">Template</option><option value="stickers">Stiker</option></select><input type="file" id="file" accept="image/png,image/jpeg"><button id="up" class="main">Unggah</button></div><div id="list" class="row"></div></section>
+<section class="glass" id="editor" hidden><p>Geser kotak untuk memindah, tarik titik pojok kanan bawah untuk mengubah ukuran. Angka = urutan foto.</p><canvas id="c"></canvas><div class="row"><button id="add">+ Kotak foto</button><button id="del">Hapus kotak</button><button id="ok" class="main">Simpan template</button></div></section></main>
 <script>
 const $=s=>document.querySelector(s);let data,sha;
 async function api(path,method='GET',body){const r=await fetch(`https://api.github.com/repos/${$('#repo').value.trim()}/contents/${path}`,{method,cache:'no-store',headers:{Authorization:'Bearer '+$('#token').value.trim()},body:body&&JSON.stringify(body)});if(!r.ok)throw Error('GitHub menolak ('+r.status+'). Cek nama repo dan izin token.');return r.json()}
 const run=fn=>async()=>{$('#msg').textContent='Memproses…';try{await fn()}catch(e){$('#msg').textContent=e.message}};
 async function read(){const f=await api('data.json');sha=f.sha;data=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(f.content.replace(/\n/g,'')),c=>c.charCodeAt(0))))}
 async function write(){const r=await api('data.json','PUT',{message:'Perbarui daftar',sha,content:btoa(JSON.stringify(data))});sha=r.content.sha}
-function show(){$('#list').textContent='';for(const t of['frames','stickers'])data[t].forEach(it=>{const b=document.createElement('button'),i=new Image;i.src=it.local||it.src;i.className='th';b.append(i,'Hapus');b.onclick=run(async()=>{if(b.dataset.ok!='1'){b.dataset.ok='1';b.append(' (klik lagi)');$('#msg').textContent='';return}await read();data[t]=data[t].filter(y=>y.src!=it.src);await write();show();$('#msg').textContent='Dihapus.'});$('#list').append(b)})}
+function show(){$('#list').textContent='';for(const t of['frames','stickers'])data[t].forEach(it=>{const b=document.createElement('button'),i=new Image;i.src=it.local||it.src;i.className='th';b.append(i,'Hapus');b.onclick=run(async()=>{if(b.dataset.ok!='1'){b.dataset.ok='1';b.append(' (klik lagi)');$('#msg').textContent='';return}await read();data[t]=data[t].filter(y=>y.src!=it.src);await write();show();$('#msg').textContent='Dihapus.'});$('#list').append(b);if(t=='frames'){const e=document.createElement('button');e.textContent='✏️ Atur';e.onclick=run(()=>open_(it.local||it.src,it.slots,async()=>{await read();data.frames.find(y=>y.src==it.src).slots=slots;await write();$('#msg').textContent='Tersimpan.'}));$('#list').append(e)}})}
 $('#in').onclick=run(async()=>{await read();$('#panel').hidden=false;show();$('#msg').textContent=''});
-$('#up').onclick=run(async()=>{const f=$('#file').files[0];if(!f)throw Error('Pilih file PNG dulu.');const url=await new Promise(r=>{const d=new FileReader;d.onload=()=>r(d.result);d.readAsDataURL(f)});
-const t=$('#type').value,name=Date.now()+'-'+f.name.replace(/[^\w.-]/g,'_'),src=`assets/${name}`;await api(src,'PUT',{message:'Unggah '+name,content:url.split(',')[1]});await read();data[t].push({name:name.slice(14,-4),src});await write();show();$('#msg').textContent='Terunggah. Muncul di halaman pengguna sekitar 1–2 menit lagi.'});
+function holes(img){const s=Math.min(1,300/Math.max(img.width,img.height)),W=Math.round(img.width*s),H=Math.round(img.height*s),g=mk(W,H).getContext('2d');g.drawImage(img,0,0,W,H);
+const a=g.getImageData(0,0,W,H).data,seen=new Uint8Array(W*H),out=[];
+for(let i=0;i<W*H;i++){if(seen[i]||a[i*4+3]>40)continue;let q=[i],n=0,x0=W,x1=0,y0=H,y1=0;seen[i]=1;
+while(q.length){const p=q.pop(),px=p%W,py=p/W|0;n++;x0=Math.min(x0,px);x1=Math.max(x1,px);y0=Math.min(y0,py);y1=Math.max(y1,py);
+for(const t of[px>0?p-1:-1,px<W-1?p+1:-1,p-W,p+W])if(t>=0&&t<W*H&&!seen[t]&&a[t*4+3]<=40){seen[t]=1;q.push(t)}}
+if(n>W*H*.03)out.push([(x0-1)/s,(y0-1)/s,(x1-x0+3)/s,(y1-y0+3)/s])}
+return out.sort((p,q)=>Math.abs(p[1]-q[1])>20?p[1]-q[1]:p[0]-q[0])}
+const mk=(w,h)=>Object.assign(document.createElement("canvas"),{width:w,height:h});
+const c=$('#c'),x=c.getContext('2d');let img,slots=[],sel=-1,drag,job;
+const load=src=>new Promise((ok,no)=>{const i=new Image;i.onload=()=>ok(i);i.onerror=()=>no(Error('Gambar tidak bisa dibuka. Kalau baru diunggah, tunggu 2 menit.'));i.src=src});
+const dataURL=f=>new Promise(r=>{const d=new FileReader;d.onload=()=>r(d.result);d.readAsDataURL(f)});
+function draw(){const u=c.width/100;x.fillStyle='#888';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0);slots.forEach(([a,b,w,h],n)=>{x.fillStyle=n==sel?'#ff4fa099':'#2b8cff80';x.fillRect(a,b,w,h);x.strokeStyle='#fff';x.lineWidth=u/2;x.strokeRect(a,b,w,h);x.fillStyle='#fff';x.font=`800 ${u*9}px sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText(n+1,a+w/2,b+h/2);x.beginPath();x.arc(a+w,b+h,u*3,0,7);x.fill()})}
+async function open_(src,old,next){img=await load(src);c.width=img.width;c.height=img.height;slots=(old||holes(img)).map(r=>r.map(Math.round));sel=-1;job=next;$('#editor').hidden=false;draw();$('#editor').scrollIntoView({behavior:'smooth'});$('#msg').textContent=''}
+const pos=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)*c.width/r.width,(e.clientY-r.top)*c.height/r.height]};
+c.onpointerdown=e=>{const[px,py]=pos(e),u=c.width/100;sel=-1;drag=null;for(let n=slots.length-1;n>=0;n--){const[a,b,w,h]=slots[n],size=Math.hypot(px-a-w,py-b-h)<u*6;if(size||(px>a&&px<a+w&&py>b&&py<b+h)){sel=n;drag={size,dx:px-a,dy:py-b};c.setPointerCapture(e.pointerId);break}}draw()};
+c.onpointermove=e=>{if(!drag)return;const[px,py]=pos(e),r=slots[sel],fit=(v,a,b)=>Math.round(Math.max(a,Math.min(b,v)));if(drag.size){r[2]=fit(px-r[0],40,c.width-r[0]);r[3]=fit(py-r[1],40,c.height-r[1])}else{r[0]=fit(px-drag.dx,0,c.width-r[2]);r[1]=fit(py-drag.dy,0,c.height-r[3])}draw()};
+c.onpointerup=c.onpointercancel=()=>drag=null;
+$('#add').onclick=()=>{const w=Math.round(c.width*.6),h=Math.round(Math.min(w*.75,c.height*.3));slots.push([Math.round((c.width-w)/2),Math.round((c.height-h)/2),w,h]);sel=slots.length-1;draw()};
+$('#del').onclick=()=>{if(sel<0)return;slots.splice(sel,1);sel=-1;draw()};
+$('#ok').onclick=run(async()=>{if(!slots.length)throw Error('Tambahkan minimal satu kotak foto.');await job();$('#editor').hidden=true;show()});
+async function push(t,f,url,extra){const name=Date.now()+'-'+f.name.replace(/[^\w.-]/g,'_'),src=`assets/${name}`;await api(src,'PUT',{message:'Unggah '+name,content:url.split(',')[1]});await read();data[t].push({name:name.slice(14,-4),src,...extra});await write();$('#msg').textContent='Terunggah. Muncul di halaman pengguna sekitar 1–2 menit lagi.'}
+$('#up').onclick=run(async()=>{const f=$('#file').files[0];if(!f)throw Error('Pilih file dulu.');const url=await dataURL(f),t=$('#type').value;if(t=='stickers'){await push(t,f,url);show()}else await open_(url,null,()=>push(t,f,url,{slots}))});
 </script></html>
