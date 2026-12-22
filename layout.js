@@ -1,8 +1,8 @@
 // Halaman edit seperti aplikasi: foto selalu terlihat, menu di bawah
 (()=>{const el=(tag,cls,...isi)=>{const e=document.createElement(tag);e.className=cls;e.append(...isi);return e};
+$('#editback').textContent='← Bingkai';
 const teks=t=>el('p','',t),btn=(t,cls)=>el('button',cls,t);
 const edit=$('#edit'),atas=el('div','atas',$('#editback'),el('b','','Hias fotomu')),panggung=el('div','panggung',c),panel=el('div','panel'),menu=el('div','menu'),tools=$('#tools');
-$('#editback').textContent='← Bingkai';
 const halaman=[['🖼️','Foto',[teks('Mau ulang? Ketuk fotonya'),$('#shots'),el('div','row',$('#flipshot'),$('#poles'))]],
 ['🎨','Filter',[$('#filters')]],['🧸','Stiker',[$('#kat'),$('#stickers')]],['✏️','Coret',[teks('Gambar langsung di foto'),$('#pena')]],
 ['🎁','Simpan',[$('#save'),$('#video'),$('#simpanvideo'),el('small','tanpaklip','Mau foto bergerak? Ulang foto dan pilih mode Foto hidup.'),$('#raw'),$('#again')]]];
