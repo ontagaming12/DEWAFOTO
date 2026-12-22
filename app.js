@@ -67,7 +67,7 @@ $('#save').onclick=()=>{draw(true);const p=save([[c,'photobooth.jpg']]);draw();p
 $('#raw').onclick=()=>save(shots.map((s,i)=>[s,`foto-mentah-${i+1}.jpg`]));
 $('#again').onclick=()=>{wipe();shots=[];go('pick')};
 $('#flip').onclick=()=>{if(busy)return;facing=facing=='user'?'environment':'user';camera()};
-Promise.all(['Lilita One','Great Vibes'].map(f=>document.fonts.load(`80px "${f}"`))).catch(()=>{}).then(init).then(restore);camera();
+Promise.all(['Lilita One','Great Vibes','Playfair Display','UnifrakturMaguntia'].map(f=>document.fonts.load(`80px "${f}"`))).catch(()=>{}).then(init).then(restore);camera();
 
 // Ubah sumber gambar jadi kanvas (dibatasi 2400 px supaya HP tidak berat)
 function toCanvas(src,flip=mirror){const W=src.videoWidth||src.width,H=src.videoHeight||src.height,k=Math.min(1,2400/Math.max(W,H)),o=mk(Math.round(W*k),Math.round(H*k)),g=o.getContext('2d');if(flip){g.translate(o.width,0);g.scale(-1,1)}g.drawImage(src,0,0,o.width,o.height);return o}

@@ -23,3 +23,32 @@ make('Momen Oval',M,col(250,430,700,370,3,40),a=>{a.box(180,370,840,1360,K,20)},
 make('Pemutar Musik',M,[[150,150,900,1000]],a=>{},a=>{a.text('lagu favorit kita ♡',600,1250,80,'#fff',S);a.box(150,1360,900,14,'#ffffff55',7);a.box(150,1360,430,14,'#fff',7);a.box(565,1348,38,38,'#fff',19);a.text('⏮     ⏸     ⏭',600,1520,120,'#fff','sans-serif');a.box(250,1660,700,12,'#fff',6)}),
 make('Surat Udara','#efe4cc',col(230,110,740,420,3,24),a=>{for(let i=-30;i<50;i++){a.g.fillStyle=i%2?'#b3131f':'#1d3f72';a.g.beginPath();const x=i*90;a.g.moveTo(x,0);a.g.lineTo(x+45,0);a.g.lineTo(x+945,H);a.g.lineTo(x+900,H);a.g.fill()}a.box(70,60,1060,1680,'#f6ecd7')},a=>{a.text('BESTIE POST',600,1530,110,'#1d3f72');a.text('par avion, with love',600,1630,60,'#b3131f',S);a.text(d,600,1700,34,'#1d3f72','serif');deco(a,[['💌',190,1600,130],['📮',1010,1600,130]])})
 ]}
+// Bingkai bertema: koran, bibir, ulang tahun, majalah, poster
+const dasarFrames=moreFrames;
+moreFrames=()=>{const W=1200,H=1800,d=new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'}),P="'Playfair Display'",G="'UnifrakturMaguntia'",S="'Great Vibes'",B="'Lilita One'";
+function make(name,bg,slots,under,over){const o=mk(W,H),g=o.getContext('2d');g.textAlign='center';g.textBaseline='middle';
+const box=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
+const t=(s,x,y,px,c,f=P,max=1140)=>{g.fillStyle=c;const q=f.indexOf("'");g.font=`${f.slice(0,q)}${px}px ${f.slice(q)},serif`;g.fillText(s,x,y,max)};
+const column=(s,x,y,w,n)=>{g.font=`25px ${P},serif`;g.fillStyle='#333';g.textAlign='left';const words=(s+' ').repeat(9).split(' ');let line='',i=0;for(const word of words){if(g.measureText(line+word).width>w){g.fillText(line,x,y+i*31,w);line='';if(++i>=n)break}line+=word+' '}g.textAlign='center'};
+const api={g,box,t,column};box(0,0,W,H,bg);under(api);slots.forEach(r=>g.clearRect(...r));over(api);return{name,img:o,slots,w:W,h:H}}
+const rules=(a,y)=>{a.box(50,y,1100,10,'#222');a.box(50,y+18,1100,3,'#222')};
+const frameBox=(a,[x,y,w,h])=>a.box(x-10,y-10,w+20,h+20,'#111');
+const news1=[[350,630,790,620],[60,1310,400,420],[740,1310,400,420]],news2=[[90,530,1020,720],[380,1350,440,370]],news3=[[790,330,340,330],[60,830,1080,650],[60,1520,340,240],[800,1520,340,240]],
+strip=[0,1,2].map(i=>[230,210+i*485,740,450]);
+function lips(g,x,y,s,r,alpha){g.save();g.translate(x,y);g.rotate(r);g.scale(s,s);g.globalAlpha=alpha;g.fillStyle='#a3102f';
+g.beginPath();g.moveTo(-100,0);g.bezierCurveTo(-60,-55,-25,-60,0,-35);g.bezierCurveTo(25,-60,60,-55,100,0);g.bezierCurveTo(40,-18,20,0,0,-6);g.bezierCurveTo(-20,0,-40,-18,-100,0);g.fill();
+g.beginPath();g.moveTo(-100,4);g.bezierCurveTo(-40,8,40,8,100,4);g.bezierCurveTo(55,75,-55,75,-100,4);g.fill();
+g.strokeStyle='#f7e3da';g.lineWidth=2;for(let i=-60;i<=60;i+=15){g.beginPath();g.moveTo(i,14);g.lineTo(i*1.15,48);g.stroke()}g.restore()}
+return[
+make('Koran Utama','#f7f4ec',news1,a=>{news1.forEach(r=>frameBox(a,r))},a=>{a.t('EDISI SPESIAL',600,55,30,'#222');a.t('Harian Bestie',600,130,110,'#222',G);rules(a,205);
+a.t('Kamu adalah tokoh',745,305,82,'#333',`italic ${P}`,780);a.t('UTAMA',745,425,170,'#222',`900 ${P}`,790);a.t('DI CERITAMU SENDIRI.',745,540,62,'#222',`700 ${P}`,790);
+a.box(50,260,250,110,'#222');a.t('TULIS CERITAMU',175,315,30,'#fff',B,230);a.column('Setiap momen bersama teman adalah halaman baru yang layak disimpan dan dikenang.',55,410,240,27);
+a.column('Senyum hari ini jadi kabar paling hangat. Simpan baik baik, besok kita rindu.',500,1330,200,13);rules(a,1745)}),
+make('Koran Romantis','#e9e7e2',news2,a=>{news2.forEach(r=>frameBox(a,r))},a=>{a.t('BERITA HARI INI',600,70,60,'#111',G);a.box(50,120,1100,8,'#111');a.t('Momen Terindah',600,270,180,'#111',S);a.box(50,400,1100,3,'#111');a.t(d+'  •  ARSIP KENANGAN  •  No. 001',600,450,34,'#111');a.box(80,1260,1040,60,'#111');a.t('selama bersama kamu, semua jadi cerita',600,1290,32,'#fff',`italic ${P}`);
+a.column('Dilaporkan suasana hangat dan tawa tanpa henti sepanjang sesi foto.',60,1370,270,11);a.column('Saksi mata menyebut keduanya terlalu menggemaskan untuk dilewatkan.',870,1370,270,11)}),
+make('Breaking News','#eadfd6',news3,a=>{a.box(0,150,W,70,'#111');a.box(50,260,690,420,'#111');a.box(775,240,370,440,'#111');a.box(785,250,350,420,'#eadfd6')},a=>{a.t('FOTO SERU',600,85,64,'#111',B);a.t('EDISI VINTAGE                    KABAR TERBARU',600,187,34,'#fff',B);a.t('BREAKING',395,390,170,'#fff',B,650);a.t('NEWS',395,560,200,'#fff',B,650);a.t('SENYUM HARI INI',960,290,40,'#111',B,330);a.t('TANGKAP MOMENMU!',600,750,100,'#111',`900 ${P}`);a.t('abadikan',600,1590,80,'#111',S);a.t('DEWA FOTO',600,1690,64,'#111',`700 ${P}`,370)}),
+make('Cetak Bibir','#f6e7dc',strip,a=>{for(let i=0;i<110;i++)lips(a.g,(i*431)%1250,(i*277)%1850,.7+(i%5)*.14,((i*37)%100-50)/60,.55+(i%4)*.13);a.box(200,180,800,1480,'#fff5ee')},a=>{a.t('kiss me, bestie',600,105,110,'#8d0b27',S);a.box(300,1680,600,100,'#fff5ee');a.t('XOXO • DEWA FOTO',600,1730,50,'#8d0b27',B,560);lips(a.g,960,230,.9,.4,1);lips(a.g,240,1180,.8,-.5,1)}),
+make('Happy Birthday','#ff8fc4',strip,a=>{const gr=a.g.createLinearGradient(0,0,W,H);gr.addColorStop(0,'#ff6fb5');gr.addColorStop(1,'#7b5cff');a.box(0,0,W,H,gr);for(let i=0;i<150;i++)a.box((i*331)%W,(i*523)%H,14,26,['#ffe45e','#5ef1ff','#fff','#ff3b6b'][i%4])},a=>{a.t('Happy Birthday!',600,120,150,'#fff',S);for(const[x,y,c]of[[110,330,'#ffe45e'],[1090,420,'#5ef1ff'],[100,900,'#ff3b6b'],[1100,1100,'#fff']]){a.g.fillStyle=c;a.g.beginPath();a.g.ellipse(x,y,80,105,0,0,7);a.g.fill();a.box(x-2,y+105,4,190,'#fff')}a.t('🎂',150,1620,210,'#000');a.t('🎁',1050,1620,180,'#000');a.t('🥳',990,215,120,'#000');a.t('MAKE A WISH ✨',600,1720,70,'#fff',B,640)}),
+make('Sampul Majalah','#111',[[40,40,1120,1720]],a=>{},a=>{a.g.shadowColor='#000a';a.g.shadowBlur=18;a.t('BESTIE',600,215,330,'#fff',`900 ${P}`,1080);a.t('EDISI PALING KECE',600,410,48,'#ffe45e',B);a.g.textAlign='left';a.t('GLOW UP',80,1250,100,'#fff',B);a.t('tanpa drama',80,1345,70,'#ff9ecb',S);a.t('100% MAIN CHARACTER',80,1480,58,'#ffe45e',B);a.t(d,80,1690,40,'#fff')}),
+make('Poster Buronan','#d9b67c',[[150,480,900,900]],a=>{a.box(135,465,930,930,'#4a2c12')},a=>{a.g.strokeStyle='#4a2c12';a.g.lineWidth=14;a.g.strokeRect(40,40,1120,1720);a.t('WANTED',600,230,250,'#4a2c12',`900 ${P}`);a.t('karena terlalu menggemaskan',600,400,60,'#4a2c12',`italic ${P}`);a.t('HADIAH',600,1500,80,'#4a2c12',B);a.t('1.000.000 PELUKAN',600,1630,100,'#8d0b27',B)}),
+...dasarFrames()]};
