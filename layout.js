@@ -6,10 +6,15 @@ const edit=$('#edit'),atas=el('div','atas',$('#editback'),el('b','','Hias fotomu
 const halaman=[['🖼️','Foto',[teks('Mau ulang? Ketuk fotonya'),$('#shots'),el('div','row',$('#flipshot'),$('#poles'))]],
 ['🎨','Filter',[$('#filters')]],['🧸','Stiker',[$('#kat'),$('#stickers')]],['✏️','Coret',[teks('Gambar langsung di foto'),$('#pena')]],
 ['🎁','Simpan',[$('#save'),$('#video'),$('#simpanvideo'),el('small','tanpaklip','Mau foto bergerak? Ulang foto dan pilih mode Foto hidup.'),$('#raw'),$('#again')]]];
-const buka=i=>{[...panel.children].forEach((p,j)=>p.hidden=i!=j);[...menu.children].forEach((b,j)=>b.classList.toggle('on',i==j));coretAktif=halaman[i][1]=='Coret';$('#pena').hidden=!coretAktif;if(coretAktif)sel=null;if(shots.length&&!edit.hidden)draw()};
-halaman.forEach(([ikon,nama,isi],i)=>{panel.append(el('div','hal',...isi));const b=btn('','');b.append(el('span','',ikon),nama);b.onclick=()=>buka(i);menu.append(b)});
+let langkahKini=0;
+const kembali=btn('← Kembali',''),lanjut=btn('Lanjut →','main'),langkah=el('b','langkah');menu.append(kembali,langkah,lanjut);
+const buka=i=>{langkahKini=i;[...panel.children].forEach((p,j)=>p.hidden=i!=j);const[ikon,nama]=halaman[i];langkah.textContent=ikon+' '+nama+' '+(i+1)+'/'+halaman.length;
+kembali.style.visibility=i?'visible':'hidden';lanjut.style.visibility=i<halaman.length-1?'visible':'hidden';
+coretAktif=nama=='Coret';$('#pena').hidden=!coretAktif;if(nama!='Stiker')sel=null;panel.scrollTop=0;if(shots.length&&!edit.hidden)draw()};
+kembali.onclick=()=>buka(langkahKini-1);lanjut.onclick=()=>buka(langkahKini+1);
+halaman.forEach(([,,isi])=>panel.append(el('div','hal',...isi)));
 edit.replaceChildren(atas,panggung,tools,panel,menu);buka(0);
-const munculLama=munculkan;munculkan=()=>{munculLama();$('.tanpaklip').hidden=!$('#video').hidden};
+const munculLama=munculkan;munculkan=()=>{buka(0);munculLama();$('.tanpaklip').hidden=!$('#video').hidden};
 // Pilihan mode foto di HP
 if(!matchMedia('(pointer:coarse)').matches)return;
 const biasa=btn('📸 Foto biasa','on'),gerak=$('#live'),info=el('small','info'),pilih=el('div','mode',biasa,gerak);

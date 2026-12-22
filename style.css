@@ -135,3 +135,18 @@ body.touch.live .stage{display:block}body.touch.live #start,body.touch.live #mir
 .panel button{color:#fff}.panel button.on,.panel button.main{color:#1b1533}
 .mode{display:flex;gap:6px;padding:5px;margin:8px 0;border-radius:99px;background:#0005}.mode button{flex:1;color:#fff}.mode button.on{color:#1b1533}.info{display:block;text-align:center;margin-bottom:8px}
 body.touch.live #live,body.touch #live{display:block}
+/* editor bertahap: foto besar */
+#edit .panel{height:auto;max-height:30dvh}
+#edit #filters,#edit #stickers,#edit #shots{flex-wrap:nowrap;overflow-x:auto;justify-content:safe center;width:100%}
+#edit .hal{min-width:0}#edit .hal>*{flex:none;max-width:100%}
+#edit #shots button{padding:4px 8px}#edit #shots img.th{height:48px}
+#edit .menu{justify-content:space-between;gap:8px;padding:6px}
+#edit .menu button{flex:1;display:block;font-size:16px;padding:10px;border:1px solid #fff5;border-radius:99px}
+#edit .menu button.main{background:#fff;color:#1b1533}
+
+/* edit per halaman: foto dibuat sebesar mungkin */
+.panel{height:auto;max-height:28dvh}
+.menu{align-items:center;gap:8px}.menu button{flex:none;display:block;padding:10px 14px;font-size:15px}.menu button.main{background:#fff;color:#1b1533;border-radius:99px}.menu .langkah{flex:1;text-align:center}
+#edit #filters,#edit #stickers,#edit #kat,#edit #shots{flex-wrap:nowrap;justify-content:safe center;overflow-x:auto}
+#edit .panel .row>*{flex:none}
+#edit .panel img.th{height:54px}
