@@ -123,3 +123,5 @@ body.touch #start{order:-1;width:100%}body.touch #native{font-size:15px;padding:
 @keyframes muncul{from{opacity:0}}@keyframes naik{from{opacity:0;transform:translateY(80px) scale(.7)}}
 body.touch .stage,body.touch #start,body.touch #mirror,body.touch #flip,body.touch label:has(#timer),body.touch #timer{display:none}
 body.touch #shoot:not([hidden]){display:block}body.touch #native{width:100%;font:400 24px 'Lilita One';padding:20px;color:#fff;border:0;background:linear-gradient(100deg,#ff5fa8,#8b6bff)}
+.kartu .row button.simpan{font:400 22px 'Lilita One';padding:16px 30px;border:0;color:#fff;background:linear-gradient(100deg,#ff3d97,#8b5cff,#19c8ff,#ff3d97);background-size:300%;box-shadow:0 0 28px #ff4fd8,inset 1px 1px 2px #fff;animation:shine 3s linear infinite,beat 1s ease-in-out infinite alternate}
+body.touch.live .stage{display:block}body.touch.live #start,body.touch.live #mirror,body.touch.live #flip,body.touch.live label:has(#timer),body.touch.live #timer{display:inline-block}body.touch.live #start{width:100%}body.touch.live #native{display:none}
