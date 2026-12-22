@@ -94,3 +94,4 @@ header{padding:0 56px}h1{font-size:clamp(38px,11vw,84px)}
 @keyframes bob{to{margin-top:-22px}}
 @keyframes spin{from{transform:rotateY(0)}to{transform:rotateY(-360deg)}}
 @keyframes beat{to{scale:1.08}}
+video{width:min(100%,calc(58dvh * var(--r,1.33)));aspect-ratio:var(--r,1.33);height:auto;max-height:none!important}
