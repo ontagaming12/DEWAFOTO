@@ -1,13 +1,13 @@
 const $=s=>document.querySelector(s),c=$('#c'),x=c.getContext('2d'),v=$('#v');
 const mk=(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h});
 const load=src=>new Promise((ok,no)=>{const i=new Image;i.onload=()=>ok(i);i.onerror=no;i.src=src});
-let facing='user',frame,shots=[],done=[],placed=[],sel=null,filter=0,busy=false;
+let mirror=true,facing='user',frame,shots=[],done=[],placed=[],sel=null,filter=0,busy=false;
 // [nama, terang, kontras, saturasi, hangat, angkat bayangan]
 const F=[['Asli',1,1,1,0,0],['Lembut',1.04,.93,1.03,5,10],['Hangat',1.02,1.02,1.08,14,4],['Sejuk',1.02,1.03,.98,-12,4],['Film',1,.92,.82,8,20],['Hitam putih',1.02,1.1,0,0,6]];
 function grade(src,[,b,k,s,w,l]){const o=mk(src.width,src.height),g=o.getContext('2d');g.drawImage(src,0,0);const d=g.getImageData(0,0,o.width,o.height),p=d.data;
 for(let i=0;i<p.length;i+=4){const y=.3*p[i]+.59*p[i+1]+.11*p[i+2];for(let j=0;j<3;j++){let n=y+(p[i+j]-y)*s;n=(n*b-128)*k+128+(j==0?w:j==2?-w:0);p[i+j]=n*(1-l/255)+l}}g.putImageData(d,0,0);return o}
-function preset(name,n,color){const o=mk(1200,n==1?1500:1800),g=o.getContext('2d');g.fillStyle=color;g.fillRect(0,0,o.width,o.height);
-const slots=n==1?[[60,60,1080,1240]]:[0,1,2].map(i=>[150,60+i*540,900,510]);slots.forEach(r=>g.clearRect(...r));
+function preset(name,n,color,color2,deco){const o=mk(1200,n==1?1500:1800),g=o.getContext('2d');const gr=g.createLinearGradient(0,0,o.width,o.height);gr.addColorStop(0,color);gr.addColorStop(1,color2);g.fillStyle=gr;g.fillRect(0,0,o.width,o.height);
+const slots=n==1?[[60,60,1080,1240]]:[0,1,2].map(i=>[150,60+i*540,900,510]);g.font='70px sans-serif';for(let y=80,i=0;y<o.height;y+=230,i++){g.fillText(deco,i%2?25:50,y);g.fillText(deco,o.width-(i%2?95:120),y+110)}slots.forEach(r=>g.clearRect(...r));
 g.fillStyle='#1b1533';g.font='600 60px Outfit,sans-serif';g.textAlign='center';g.fillText('DewaFoto',600,o.height-60);return{name,img:o,slots,w:o.width,h:o.height}}
 // Cari lubang transparan pada template PNG
 function holes(img){const s=Math.min(1,300/Math.max(img.width,img.height)),W=Math.round(img.width*s),H=Math.round(img.height*s),g=mk(W,H).getContext('2d');g.drawImage(img,0,0,W,H);
@@ -22,15 +22,18 @@ const mark=b=>{[...b.parentNode.children].forEach(e=>e.classList.toggle('on',e==
 function addFrame(f){const i=new Image;i.src=f.img.toDataURL?f.img.toDataURL():f.img.src;const b=thumb('#frames',i,f.name,b=>{if(busy)return;frame=f;mark(b)});if(!frame){frame=f;mark(b)}}
 async function init(){let data={frames:[],stickers:[]};try{data=await(await fetch('data.json?'+Date.now())).json()}catch(e){}
 for(const f of data.frames){try{const img=await load(f.src),slots=holes(img);if(slots.length)addFrame({name:f.name,img,slots,w:img.width,h:img.height})}catch(e){}}
-addFrame(preset('3 foto putih',3,'#f4f1fb'));addFrame(preset('3 foto pink',3,'#ffc2dc'));addFrame(preset('1 foto biru',1,'#bfeaf5'));
+for(const p of[['Mimpi',3,'#f6f0ff','#cdb8ff','✨'],['Manis',3,'#ffd9ea','#ff9ec7','💖'],['Langit',1,'#dff6ff','#9fd8ff','⭐'],['Bunga',3,'#fff3d6','#ffc6b0','🌸']])addFrame(preset(...p));
 for(const e of['💖','✨','🌸','🎀','😎','👑','🦋','⭐'])thumb('#stickers',e,e,()=>{const o=mk(200,200),g=o.getContext('2d');g.font='160px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(e,100,112);add(o)});
 for(const s of data.stickers){try{const img=await load(s.src);thumb('#stickers',img.cloneNode(),'Stiker',()=>add(img))}catch(e){}}
 F.forEach((f,i)=>{const b=thumb('#filters',f[0],f[0],b=>{filter=i;mark(b);apply()});if(!i)b.classList.add('on')})}
-async function camera(){v.srcObject?.getTracks().forEach(t=>t.stop());try{v.srcObject=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:1920},height:{ideal:1440}}});v.style.transform=facing=='user'?'scaleX(-1)':'';$('#msg').textContent=''}catch(e){$('#msg').textContent='Kamera belum bisa dibuka. Izinkan akses kamera, atau buka link ini di Chrome/Safari.'}}
+async function camera(){v.srcObject?.getTracks().forEach(t=>t.stop());try{v.srcObject=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:1920},height:{ideal:1440}}});setMirror(facing=='user');$('#msg').textContent=''}catch(e){$('#msg').textContent='Kamera belum bisa dibuka. Izinkan akses kamera, atau buka link ini di Chrome/Safari.'}}
+function setMirror(m){mirror=m;v.style.transform=m?'scaleX(-1)':'';$('#mirror').classList.toggle('on',m)}
+$('#mirror').onclick=()=>{if(!busy)setMirror(!mirror)};
+if(!matchMedia('(pointer:coarse)').matches)$('#flip').hidden=true;
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 $('#start').onclick=async()=>{if(busy||!frame||!v.videoWidth)return;busy=true;shots=[];
-for(const r of frame.slots){for(let n=3;n;n--){$('#count').textContent=n;await wait(800)}$('#count').textContent='📸';
-const o=mk(v.videoWidth,v.videoHeight),g=o.getContext('2d');if(facing=='user'){g.translate(o.width,0);g.scale(-1,1)}g.drawImage(v,0,0);shots.push(o);await wait(600)}
+for(const r of frame.slots){for(let n=3;n;n--){$('#count').textContent=n;$('#count').animate([{transform:'scale(1.8)',opacity:0},{transform:'scale(1)',opacity:1}],300);await wait(800)}$('#count').textContent='📸';
+const o=mk(v.videoWidth,v.videoHeight),g=o.getContext('2d');if(mirror){g.translate(o.width,0);g.scale(-1,1)}g.drawImage(v,0,0);shots.push(o);v.parentNode.animate([{filter:'brightness(4)'},{filter:'none'}],400);await wait(600)}
 $('#count').textContent='';busy=false;placed=[];sel=null;$('#shoot').hidden=true;$('#edit').hidden=false;const k=Math.min(1,2000/Math.max(frame.w,frame.h));c.width=frame.w*k;c.height=frame.h*k;apply()};
 function apply(){done=shots.map(s=>grade(s,F[filter]));draw()}
 function draw(clean){const k=c.width/frame.w;x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
