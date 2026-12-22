@@ -1,8 +1,9 @@
 <!doctype html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>DEWA FOTO</title><link rel="stylesheet" href="style.css">
 <main><header><h1>DEWA FOTO</h1><p>Pose, pilih bingkai, hias sesukamu ✨</p></header><div class="float" aria-hidden="true"><i>💖</i><i>✨</i><i>📸</i><i>🌸</i><i>⭐</i><i>🎀</i></div>
-<section id="shoot" class="glass"><div class="stage"><video id="v" playsinline muted autoplay></video><div id="count"></div></div>
+<section id="pick" class="glass"><h2>1. Pilih bingkai dulu</h2><div id="frames"></div></section>
+<section id="shoot" class="glass" hidden><div class="row"><button id="back">← Ganti bingkai</button><b>2. Ambil foto</b></div><div class="stage"><video id="v" playsinline muted autoplay></video><div id="count"></div></div>
 <div class="side">
-<p>Pilih bingkai</p><div class="row" id="frames"></div>
+
 <div class="row"><label>⏱️ Timer <select id="timer"><option value="3">3 detik</option><option value="5" selected>5 detik</option><option value="10">10 detik</option></select></label><button id="cancel" hidden>Batal</button><button id="start" class="main">📸 Mulai foto</button><button id="mirror" class="on">🪞 Cermin</button><button id="flip">🔄 Kamera depan/belakang</button></div><div id="msg" role="status"></div></div></section>
 <section id="edit" hidden><div class="glass"><canvas id="c"></canvas></div>
 <div class="glass"><p>Ketuk foto untuk ulang</p><div class="row" id="shots"></div><nav class="nav"><b></b><button class="on">🎨 Filter</button><button>🧸 Stiker</button></nav><div class="pane"><div class="row" id="filters"></div></div><div class="pane" hidden>

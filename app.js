@@ -19,7 +19,9 @@ if(n>W*H*.03)out.push([(x0-1)/s,(y0-1)/s,(x1-x0+3)/s,(y1-y0+3)/s])}
 return out.sort((p,q)=>Math.abs(p[1]-q[1])>20?p[1]-q[1]:p[0]-q[0])}
 function thumb(row,el,label,fn){const b=document.createElement('button');if(el.tagName){el.className='th';el.alt=label;b.append(el)}else b.textContent=el;b.title=label;b.onclick=()=>fn(b);$(row).append(b);return b}
 const mark=b=>{[...b.parentNode.children].forEach(e=>e.classList.toggle('on',e==b))};
-function addFrame(f){all.push(f);const i=new Image;const t=mk(Math.round(f.w*200/f.h),200);t.getContext('2d').drawImage(f.img,0,0,t.width,t.height);i.src=t.toDataURL();const b=thumb('#frames',i,f.name,b=>{if(busy||retake!=null)return;frame=f;mark(b)});if(!frame){frame=f;mark(b)}}
+function go(id){for(const s of['pick','shoot','edit'])$('#'+s).hidden=s!=id;$('#back').hidden=retake!=null;if(id=='shoot')v.play().catch(()=>{});scrollTo(0,0)}
+$('#back').onclick=()=>{if(!busy)go('pick')};
+function addFrame(f){all.push(f);const i=new Image;const t=mk(Math.round(f.w*200/f.h),200);t.getContext('2d').drawImage(f.img,0,0,t.width,t.height);i.src=t.toDataURL();const b=thumb('#frames',i,f.name,b=>{if(busy||retake!=null)return;frame=f;mark(b);go('shoot')});b.append(f.name);if(!frame){frame=f;mark(b)}}
 async function init(){let data={frames:[],stickers:[]};try{data=await(await fetch('data.json?'+Date.now())).json()}catch(e){}
 for(const f of data.frames){try{let img=await load(f.src);const slots=f.slots||holes(img),w=img.width,h=img.height;if(f.slots){const o=mk(w,h),g=o.getContext('2d');g.drawImage(img,0,0);for(const r of slots)if(g.getImageData(r[0]+r[2]/2,r[1]+r[3]/2,1,1).data[3]>40)g.clearRect(...r);img=o}if(slots.length)addFrame({name:f.name,img,slots,w,h})}catch(e){}}
 for(const p of[['Mimpi',3,'#f6f0ff','#cdb8ff','✨'],['Manis',3,'#ffd9ea','#ff9ec7','💖'],['Langit',1,'#dff6ff','#9fd8ff','⭐'],['Bunga',3,'#fff3d6','#ffc6b0','🌸']])addFrame(preset(...p));moreFrames().forEach(addFrame);
@@ -36,8 +38,8 @@ function db(mode,fn){return new Promise((ok,no)=>{const q=indexedDB.open('dewafo
 const url=o=>o.src||(o.url??=o.toDataURL(o.sticker?'image/png':'image/jpeg',.95));
 function keep(){clearTimeout(timer);timer=setTimeout(()=>db('readwrite',t=>t.put({frame:frame.name,filter,shots:shots.map(url),placed:placed.map(p=>({src:url(p.img),x:p.x,y:p.y,w:p.w}))},'sesi')).catch(()=>{$('#msg').textContent='Foto tidak bisa disimpan sementara di browser ini.'}),300)}
 function wipe(){clearTimeout(timer);return db('readwrite',t=>t.delete('sesi')).catch(()=>{})}
-function openEdit(){$('#shoot').hidden=true;$('#edit').hidden=false;const k=Math.min(1,2000/Math.max(frame.w,frame.h));c.width=frame.w*k;c.height=frame.h*k;apply();
-$('#shots').replaceChildren(...shots.map((o,i)=>{const b=document.createElement('button'),im=new Image;im.src=url(o);im.className='th';b.append(im,'🔄 '+(i+1));b.onclick=()=>{retake=i;sel=null;$('#edit').hidden=true;$('#shoot').hidden=false;$('#start').textContent='📸 Ulang foto '+(i+1);$('#cancel').hidden=false};return b}))}
+function openEdit(){go('edit');const k=Math.min(1,2000/Math.max(frame.w,frame.h));c.width=frame.w*k;c.height=frame.h*k;apply();
+$('#shots').replaceChildren(...shots.map((o,i)=>{const b=document.createElement('button'),im=new Image;im.src=url(o);im.className='th';b.append(im,'🔄 '+(i+1));b.onclick=()=>{retake=i;sel=null;go('shoot');$('#start').textContent='📸 Ulang foto '+(i+1);$('#cancel').hidden=false};return b}))}
 function endRetake(){retake=null;$('#start').textContent='📸 Mulai foto';$('#cancel').hidden=true}
 $('#cancel').onclick=()=>{if(busy)return;endRetake();openEdit()};
 $('#start').onclick=async()=>{if(busy||!frame||!v.videoWidth)return;busy=true;const sec=+$('#timer').value,list=retake==null?frame.slots.map((_,i)=>i):[retake];if(retake==null){shots=[];placed=[];sel=null}
@@ -63,6 +65,6 @@ let shared=false;if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.
 for(const f of files){const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();await wait(400)}return true}
 $('#save').onclick=()=>{draw(true);const p=save([[c,'photobooth.jpg']]);draw();p.then(ok=>{if(ok)wipe()})};
 $('#raw').onclick=()=>save(shots.map((s,i)=>[s,`foto-mentah-${i+1}.jpg`]));
-$('#again').onclick=()=>{wipe();shots=[];$('#edit').hidden=true;$('#shoot').hidden=false};
+$('#again').onclick=()=>{wipe();shots=[];go('pick')};
 $('#flip').onclick=()=>{if(busy)return;facing=facing=='user'?'environment':'user';camera()};
 document.fonts.load('80px "Lilita One"').catch(()=>{}).then(init).then(restore);camera();

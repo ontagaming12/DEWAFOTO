@@ -62,17 +62,35 @@ option{color:#000;background:#fff}
 h1,#count,#start,.intro h2{font-family:'Lilita One',sans-serif;font-weight:400;letter-spacing:.03em}
 h1{word-spacing:.12em;filter:drop-shadow(0 5px 0 #0007)}
 p{font-weight:600;font-size:18px}
-/* intro */
-.intro{position:fixed;inset:0;z-index:50;display:grid;place-items:center;overflow:hidden;text-align:center;padding:20px;background:radial-gradient(circle,#fff 30%,#ffd9ee);color:#2a1440;transition:opacity .6s,transform .6s}
-.intro.out{opacity:0;transform:scale(1.15);pointer-events:none}
-.intro h2{margin:0;font-size:clamp(40px,11vmin,110px);line-height:1.05}
-.intro h2 span{display:inline-block;white-space:pre;animation:pop .6s cubic-bezier(.3,1.8,.5,1) both}
-.intro mark{display:inline-block;padding:0 .25em;border-radius:.25em;background:#ff3d97;color:#fff;rotate:-2deg}
-.intro p{font-size:clamp(17px,4vmin,30px)}
-.intro .skip{position:absolute;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));color:#2a1440;background:#0001}
-.intro .go{font-size:clamp(20px,5vmin,30px);background:#2a1440;color:#fff;padding:16px 32px;animation:pop .6s .5s both}
-.intro .strip{position:absolute;width:13vmin;padding:1vmin;display:grid;gap:1vmin;background:#fff;box-shadow:0 10px 30px #0003;animation:fly 1s cubic-bezier(.2,1,.3,1) both;font-size:7vmin}
-.intro .strip i{font-style:normal;background:#ffd9ea;aspect-ratio:1;display:grid;place-items:center}
-@keyframes pop{from{transform:translateY(60px) scale(0) rotate(-20deg);opacity:0}}
-@keyframes fly{from{translate:0 100vh;rotate:90deg}}
 #frames{flex-wrap:nowrap;overflow-x:auto}#frames button{flex:none}.side,#shoot .stage,#edit>*{min-width:0}@media(min-width:900px){#shoot:not([hidden]){grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}}
+/* lebar aman di HP */
+html,body{overflow-x:hidden;max-width:100%}
+main{grid-template-columns:minmax(0,1fr);width:100%}main>*,.side>*,.row{min-width:0}
+header{padding:0 56px}h1{font-size:clamp(38px,11vw,84px)}
+#frames{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:12px;overflow:visible}
+#frames button{display:grid;justify-items:center;gap:6px;font-size:14px;border-radius:18px;padding:10px}#frames img.th{height:auto;max-height:170px;max-width:100%}
+@media(max-width:899px){video{max-height:55dvh}#start{width:100%}}
+/* intro */
+.intro{position:fixed;inset:0;z-index:50;overflow:hidden;background:#fff6fb;color:#2a1440;text-align:center;transition:opacity .6s,transform .6s}
+.intro.out{opacity:0;transform:scale(1.2);pointer-events:none}
+.intro.dark{background:#3a0d2a;color:#fff}
+.scene{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3vmin;padding:6vmin;animation:zoom .5s both}
+.intro h2{margin:0;position:relative;z-index:2;font:400 clamp(34px,11vmin,110px)/1.1 'Lilita One',sans-serif}
+.intro h2 span{display:inline-block;white-space:pre;animation:pop .6s cubic-bezier(.3,1.8,.5,1) both}
+.intro mark{background:#ff3d97;color:#fff;padding:0 .25em;border-radius:.25em;display:inline-block;rotate:-3deg}
+.intro p{margin:0;position:relative;z-index:2;font-size:clamp(17px,4.5vmin,32px)}
+.cam{width:min(80vw,70vh);aspect-ratio:1;display:grid;place-items:center;font:400 40vmin 'Lilita One';--l:linear-gradient(#fff,#fff);background:var(--l) 0 0/15% 6px,var(--l) 0 0/6px 15%,var(--l) 100% 0/15% 6px,var(--l) 100% 0/6px 15%,var(--l) 0 100%/15% 6px,var(--l) 0 100%/6px 15%,var(--l) 100% 100%/15% 6px,var(--l) 100% 100%/6px 15%;background-repeat:no-repeat}
+.s{width:clamp(56px,15vmin,130px);display:grid;gap:5px;padding:6px 6px 18px;border-radius:6px;background:var(--c);box-shadow:0 12px 30px #0004}
+.s i{aspect-ratio:4/3;display:grid;place-items:center;font-style:normal;font-size:clamp(24px,7vmin,60px);background:linear-gradient(135deg,#ffe3b3,#ffb3d1);animation:pop .5s both;animation-delay:inherit}
+.fly{position:absolute;translate:-50% -50%;animation:fly 1.1s cubic-bezier(.2,1,.3,1) both,bob 2s 1.2s ease-in-out infinite alternate}
+.demo{display:flex;gap:6vmin;align-items:center;text-align:left}.demo .s{width:clamp(110px,30vmin,230px)}.demo p{margin:3vmin 0;animation:pop .6s both}
+.ring{perspective:800px;display:flex;justify-content:center;height:clamp(220px,50vmin,420px);width:100%}
+.spin{position:relative;transform-style:preserve-3d;animation:spin 4s linear both;width:0}.spin .s{position:absolute;left:calc(clamp(56px,15vmin,130px)/-2);top:8%}
+.intro .skip{position:absolute;z-index:3;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));color:inherit;background:#8883;font-size:16px}
+.intro .go{position:relative;z-index:3;font-size:clamp(20px,5vmin,30px);background:#2a1440;color:#fff;padding:18px 34px;animation:pop .6s .6s both,beat 1s 1.3s infinite alternate}
+@keyframes pop{from{transform:translateY(60px) scale(0) rotate(-20deg);opacity:0}}
+@keyframes zoom{from{opacity:0;transform:scale(.7);filter:blur(12px)}}
+@keyframes fly{from{opacity:0;transform:translateY(100vh) rotate(180deg) scale(2)}}
+@keyframes bob{to{margin-top:-22px}}
+@keyframes spin{from{transform:rotateY(0)}to{transform:rotateY(-360deg)}}
+@keyframes beat{to{scale:1.08}}
