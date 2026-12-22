@@ -24,7 +24,7 @@ $('#back').onclick=()=>{if(!busy)go('pick')};
 function addFrame(f){all.push(f);const i=new Image;const t=mk(Math.round(f.w*200/f.h),200);t.getContext('2d').drawImage(f.img,0,0,t.width,t.height);i.src=t.toDataURL();const b=thumb('#frames',i,f.name,b=>{if(busy||retake!=null)return;frame=f;shots=[];placed=[];sel=null;mark(b);go('shoot')});b.append(f.name);if(!frame){frame=f;mark(b)}}
 async function init(){let data={frames:[],stickers:[]};try{data=await(await fetch('data.json?'+Date.now())).json()}catch(e){}
 for(const f of data.frames){try{let img=await load(f.src);const slots=f.slots||holes(img),w=img.width,h=img.height;if(f.slots){const o=mk(w,h),g=o.getContext('2d');g.drawImage(img,0,0);for(const r of slots)if(g.getImageData(r[0]+r[2]/2,r[1]+r[3]/2,1,1).data[3]>40)g.clearRect(...r);img=o}if(slots.length)addFrame({name:f.name,img,slots,w,h})}catch(e){}}
-for(const p of[['Mimpi',3,'#f6f0ff','#cdb8ff','✨'],['Manis',3,'#ffd9ea','#ff9ec7','💖'],['Langit',1,'#dff6ff','#9fd8ff','⭐'],['Bunga',3,'#fff3d6','#ffc6b0','🌸']])addFrame(preset(...p));moreFrames().forEach(addFrame);
+moreFrames().forEach(addFrame);
 for(const e of['💖','✨','🌸','🎀','😎','👑','🦋','⭐'])thumb('#stickers',e,e,()=>{const o=mk(200,200),g=o.getContext('2d');g.font='160px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(e,100,112);add(o)});
 for(const s of data.stickers){try{const img=await load(s.src);thumb('#stickers',img.cloneNode(),'Stiker',()=>add(img))}catch(e){}}
 F.forEach((f,i)=>{const b=thumb('#filters',f[0],f[0],b=>{filter=i;mark(b);apply();if(shots.length)keep()});if(i==filter)b.classList.add('on')})}
@@ -39,12 +39,12 @@ const url=o=>o.src||(o.url??=o.toDataURL(o.sticker?'image/png':'image/jpeg',.95)
 function keep(){clearTimeout(timer);timer=setTimeout(()=>db('readwrite',t=>t.put({frame:frame.name,filter,shots:shots.map(url),placed:placed.map(p=>({src:url(p.img),x:p.x,y:p.y,w:p.w}))},'sesi')).catch(()=>{$('#msg').textContent='Foto tidak bisa disimpan sementara di browser ini.'}),300)}
 function wipe(){clearTimeout(timer);return db('readwrite',t=>t.delete('sesi')).catch(()=>{})}
 function openEdit(){go('edit');const k=Math.min(1,2000/Math.max(frame.w,frame.h));c.width=frame.w*k;c.height=frame.h*k;apply();
-$('#shots').replaceChildren(...shots.map((o,i)=>{const b=document.createElement('button'),im=new Image;im.src=url(o);im.className='th';b.append(im,'🔄 '+(i+1));b.onclick=()=>{retake=i;sel=null;go('shoot');$('#start').textContent='⏱️ Ulang foto '+(i+1);$('#native').textContent='📸 Ulang foto '+(i+1);$('#cancel').hidden=false};return b}))}
-function endRetake(){retake=null;$('#start').textContent=document.body.classList.contains('touch')?'⏱️ Foto otomatis (timer)':'📸 Mulai foto';$('#native').textContent='📸 Mulai foto';$('#cancel').hidden=true}
+$('#shots').replaceChildren(...shots.map((o,i)=>{const b=document.createElement('button'),im=new Image;im.src=url(o);im.className='th';b.append(im,'🔄 '+(i+1));b.onclick=()=>{retake=i;sel=null;go('shoot');$('#start').textContent='📸 Ulang foto '+(i+1);$('#native').textContent='📱 Ulang pakai kamera HP '+(i+1);$('#cancel').hidden=false};return b}))}
+function endRetake(){retake=null;$('#start').textContent=document.body.classList.contains('touch')?'📸 Mulai foto':'📸 Mulai foto';$('#native').textContent='📱 Pakai aplikasi kamera HP';$('#cancel').hidden=true}
 $('#cancel').onclick=()=>{if(busy)return;endRetake();openEdit()};
 $('#start').onclick=async()=>{if(busy||!frame||!v.videoWidth)return;busy=true;const sec=+$('#timer').value,list=retake==null?frame.slots.map((_,i)=>i):[retake];if(retake==null){shots=[];placed=[];sel=null}
-for(const i of list){$('#msg').textContent=`Foto ${i+1} dari ${frame.slots.length}, siap-siap ${sec} detik`;for(let n=sec;n;n--){$('#count').textContent=n;$('#count').animate([{transform:'scale(1.8)',opacity:0},{transform:'scale(1)',opacity:1}],300);await wait(1000)}
-$('#count').textContent='📸';shots[i]=await still();dariHP=false;v.parentNode.animate([{filter:'brightness(4)'},{filter:'none'}],400);await wait(600);$('#count').textContent=''}
+for(const i of list){let ok=null;while(!ok){$('#msg').textContent=`Foto ${i+1} dari ${frame.slots.length}, siap-siap ${sec} detik`;for(let n=sec;n;n--){$('#count').textContent=n;$('#count').animate([{transform:'scale(1.8)',opacity:0},{transform:'scale(1)',opacity:1}],300);await wait(1000)}
+$('#count').textContent='📸';let shot=await still();dariHP=false;v.parentNode.animate([{filter:'brightness(4)'},{filter:'none'}],400);await wait(400);$('#count').textContent='';ok=await review(shot,i)}shots[i]=ok}
 $('#msg').textContent='';busy=false;endRetake();openEdit();keep()};
 async function restore(){try{const d=await db('readonly',t=>t.get('sesi'));if(!d)return;const n=all.findIndex(f=>f.name==d.frame);if(n<0)return;
 const copy=async src=>{const im=await load(src),o=mk(im.width,im.height);o.getContext('2d').drawImage(im,0,0);return o};
@@ -67,17 +67,24 @@ $('#save').onclick=()=>{draw(true);const p=save([[c,'photobooth.jpg']]);draw();p
 $('#raw').onclick=()=>save(shots.map((s,i)=>[s,`foto-mentah-${i+1}.jpg`]));
 $('#again').onclick=()=>{wipe();shots=[];go('pick')};
 $('#flip').onclick=()=>{if(busy)return;facing=facing=='user'?'environment':'user';camera()};
-document.fonts.load('80px "Lilita One"').catch(()=>{}).then(init).then(restore);camera();
+Promise.all(['Lilita One','Great Vibes'].map(f=>document.fonts.load(`80px "${f}"`))).catch(()=>{}).then(init).then(restore);camera();
 
 // Ubah sumber gambar jadi kanvas (dibatasi 2400 px supaya HP tidak berat)
 function toCanvas(src,flip=mirror){const W=src.videoWidth||src.width,H=src.videoHeight||src.height,k=Math.min(1,2400/Math.max(W,H)),o=mk(Math.round(W*k),Math.round(H*k)),g=o.getContext('2d');if(flip){g.translate(o.width,0);g.scale(-1,1)}g.drawImage(src,0,0,o.width,o.height);return o}
 // Jepretan foto penuh kalau browser mendukung, kalau tidak ambil dari layar kamera
 async function still(){try{const b=await new ImageCapture(v.srcObject.getVideoTracks()[0]).takePhoto(),im=await createImageBitmap(b);if(Math.max(im.width,im.height)>=Math.max(v.videoWidth,v.videoHeight))return toCanvas(im)}catch(e){}return toCanvas(v)}
-if(matchMedia('(pointer:coarse)').matches){$('#native').hidden=false;document.body.classList.add('touch');$('#start').textContent='⏱️ Foto otomatis (timer)'}
+if(matchMedia('(pointer:coarse)').matches){$('#native').hidden=false;document.body.classList.add('touch');$('#start').textContent='📸 Mulai foto'}
 let balik=false,dariHP=false;try{balik=localStorage.balik=='1'}catch(e){}
 $('#flipshot').onclick=()=>{if(dariHP){balik=!balik;try{localStorage.balik=balik?'1':'0'}catch(e){}}shots=shots.map(s=>toCanvas(s,true));openEdit();keep()};
 $('#native').onclick=()=>{if(!busy)$('#camfile').click()};
-$('#camfile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const u=URL.createObjectURL(f),shot=toCanvas(await load(u),balik);dariHP=true;URL.revokeObjectURL(u);
+$('#camfile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const u=URL.createObjectURL(f),raw=toCanvas(await load(u),balik);dariHP=true;URL.revokeObjectURL(u);
+const shot=await review(raw,retake??shots.length);if(!shot){$('#msg').textContent='Ketuk tombol kamera HP untuk mengulang.';return}
 if(retake!=null){shots[retake]=shot;endRetake()}else shots.push(shot);
 if(shots.length<frame.slots.length){$('#msg').textContent=`Foto ${shots.length} tersimpan. Ketuk lagi untuk foto ${shots.length+1}.`;return}
 $('#msg').textContent='';openEdit();keep()};
+// Cek tiap foto: ulang, balik kiri-kanan, atau lanjut
+function review(shot,i){return new Promise(ok=>{const[,,w,h]=frame.slots[i],box=document.createElement('div'),view=mk(Math.round(w),Math.round(h)),g=view.getContext('2d');box.className='review';
+const paint=()=>{const z=Math.max(view.width/shot.width,view.height/shot.height),sw=view.width/z,sh=view.height/z;g.drawImage(shot,(shot.width-sw)/2,(shot.height-sh)/2,sw,sh,0,0,view.width,view.height)};
+const btn=(t,fn,c='')=>{const b=document.createElement('button');b.textContent=t;b.className=c;b.onclick=fn;return b},done=v=>{box.remove();ok(v)};
+const row=document.createElement('div');row.className='row';row.append(btn('🔄 Ulang',()=>done(null)),btn('🪞 Balik',()=>{shot=toCanvas(shot,true);paint();if(dariHP){balik=!balik;try{localStorage.balik=balik?'1':'0'}catch(e){}}}),btn(i+1<frame.slots.length?'✅ Lanjut':'✅ Selesai',()=>done(shot),'main'));
+box.append(`Foto ${i+1} dari ${frame.slots.length}`,view,row);paint();document.body.append(box)})}
