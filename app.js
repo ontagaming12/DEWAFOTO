@@ -28,8 +28,8 @@ moreFrames().forEach(addFrame);
 const paket=paketStiker(),pilih=k=>{[...$('#stickers').children].forEach(b=>b.hidden=b.dataset.k!=k);[...$('#kat').children].forEach(b=>b.classList.toggle('on',b.dataset.k==k))};
 const chip=k=>{const b=document.createElement('button');b.textContent=b.dataset.k=k;b.onclick=()=>pilih(k);$('#kat').append(b)};
 for(const[k,list]of Object.entries(paket)){chip(k);for(const o of list){const im=new Image;im.src=o.toDataURL();thumb('#stickers',im,k,()=>add(o)).dataset.k=k}}
-if(data.stickers.length)chip('⭐ Punyaku');pilih(Object.keys(paket)[0]);
-for(const s of data.stickers){try{const img=await load(s.src);const b=thumb('#stickers',img.cloneNode(),'Stiker',()=>add(img));b.dataset.k='⭐ Punyaku';b.hidden=true}catch(e){}}
+for(const k of new Set(data.stickers.map(s=>s.k||'⭐ Punyaku')))if(!paket[k])chip(k);pilih(Object.keys(paket)[0]);
+for(const s of data.stickers){try{const img=await load(s.src);const b=thumb('#stickers',img.cloneNode(),'Stiker',()=>add(img));b.dataset.k=s.k||'⭐ Punyaku';b.hidden=b.dataset.k!=Object.keys(paket)[0]}catch(e){}}
 F.forEach((f,i)=>{const b=thumb('#filters',f[0],f[0],b=>{filter=i;mark(b);apply();if(shots.length)keep()});if(i==filter)b.classList.add('on')})}
 async function camera(){v.srcObject?.getTracks().forEach(t=>t.stop());try{v.srcObject=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:3840},height:{ideal:2160}}});setMirror(facing=='user');$('#msg').textContent=''}catch(e){$('#msg').textContent='Kamera belum bisa dibuka. Izinkan akses kamera, atau buka link ini di Chrome/Safari.'}}
 function setMirror(m){mirror=m;v.style.transform=m?'scaleX(-1)':'';$('#mirror').classList.toggle('on',m)}
@@ -64,7 +64,6 @@ c.onpointerdown=e=>{const[a,b]=pos(e);sel=[...placed].reverse().find(s=>Math.abs
 c.onpointermove=e=>{if(!drag||!sel)return;const[a,b]=pos(e);sel.x=a-drag[0];sel.y=b-drag[1];draw()};c.onpointerup=c.onpointercancel=()=>{if(drag)keep();drag=null};
 $('#size').oninput=e=>{sel.w=c.width*e.target.value/100;draw();keep()};$('#del').onclick=()=>{placed=placed.filter(s=>s!=sel);sel=null;draw();keep()};
 async function save(list){const files=await Promise.all(list.map(([o,n])=>new Promise(r=>o.toBlob(b=>r(new File([b],n,{type:'image/jpeg'})),'image/jpeg',.95))));
-let shared=false;if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files})){try{await navigator.share({files});return true}catch(e){if(e.name=='AbortError')return false}}
 for(const f of files){const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();await wait(400)}return true}
 $('#save').onclick=()=>{draw(true);const p=save([[c,'photobooth.jpg']]);draw();p.then(ok=>{if(ok){wipe();rayakan()}})};
 $('#raw').onclick=()=>save(shots.map((s,i)=>[s,`foto-mentah-${i+1}.jpg`]));
