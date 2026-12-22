@@ -3,7 +3,7 @@ addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b)retu
 // Navbar geser
 document.querySelectorAll('.nav button').forEach((b,i,all)=>b.onclick=()=>{all.forEach((o,j)=>{o.classList.remove('on');document.querySelectorAll('.pane')[j].hidden=j!=i});const p=document.querySelector('.nav b');p.style.transform=`translateX(${i*100}%)`;p.animate([{scale:'1 1'},{scale:'1.25 .8'},{scale:'1 1'}],450)});
 // Lensa: latar membengkok di tepi kaca (hanya Chrome/Edge, browser lain tetap blur)
-if(navigator.userAgentData){const NS='http://www.w3.org/2000/svg',svg=document.createElementNS(NS,'svg');svg.setAttribute('width',0);svg.setAttribute('height',0);svg.style.position='absolute';document.body.append(svg);
+if(navigator.userAgentData&&!matchMedia('(pointer:coarse)').matches){const NS='http://www.w3.org/2000/svg',svg=document.createElementNS(NS,'svg');svg.setAttribute('width',0);svg.setAttribute('height',0);svg.style.position='absolute';document.body.append(svg);
 document.querySelectorAll('.glass').forEach((el,n)=>{const f=document.createElementNS(NS,'filter');f.id='lens'+n;f.setAttribute('color-interpolation-filters','sRGB');svg.append(f);
 new ResizeObserver(()=>{const w=el.offsetWidth,h=el.offsetHeight;if(!w||!h)return;const c=document.createElement('canvas');c.width=w>>2;c.height=h>>2;const g=c.getContext('2d'),m=g.createImageData(c.width,c.height),edge=12,bend=t=>Math.max(0,1-t/edge)**2;
 for(let y=0;y<c.height;y++)for(let x=0;x<c.width;x++){const i=(y*c.width+x)*4;m.data[i]=128+127*(bend(x)-bend(c.width-1-x));m.data[i+1]=128+127*(bend(y)-bend(c.height-1-y));m.data[i+2]=128;m.data[i+3]=255}
