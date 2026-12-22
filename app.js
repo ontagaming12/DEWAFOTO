@@ -44,7 +44,7 @@ function endRetake(){retake=null;$('#start').textContent=document.body.classList
 $('#cancel').onclick=()=>{if(busy)return;endRetake();openEdit()};
 $('#start').onclick=async()=>{if(busy||!frame||!v.videoWidth)return;busy=true;const sec=+$('#timer').value,list=retake==null?frame.slots.map((_,i)=>i):[retake];if(retake==null){shots=[];placed=[];sel=null}
 for(const i of list){$('#msg').textContent=`Foto ${i+1} dari ${frame.slots.length}, siap-siap ${sec} detik`;for(let n=sec;n;n--){$('#count').textContent=n;$('#count').animate([{transform:'scale(1.8)',opacity:0},{transform:'scale(1)',opacity:1}],300);await wait(1000)}
-$('#count').textContent='📸';shots[i]=await still();v.parentNode.animate([{filter:'brightness(4)'},{filter:'none'}],400);await wait(600);$('#count').textContent=''}
+$('#count').textContent='📸';shots[i]=await still();dariHP=false;v.parentNode.animate([{filter:'brightness(4)'},{filter:'none'}],400);await wait(600);$('#count').textContent=''}
 $('#msg').textContent='';busy=false;endRetake();openEdit();keep()};
 async function restore(){try{const d=await db('readonly',t=>t.get('sesi'));if(!d)return;const n=all.findIndex(f=>f.name==d.frame);if(n<0)return;
 const copy=async src=>{const im=await load(src),o=mk(im.width,im.height);o.getContext('2d').drawImage(im,0,0);return o};
@@ -74,9 +74,10 @@ function toCanvas(src,flip=mirror){const W=src.videoWidth||src.width,H=src.video
 // Jepretan foto penuh kalau browser mendukung, kalau tidak ambil dari layar kamera
 async function still(){try{const b=await new ImageCapture(v.srcObject.getVideoTracks()[0]).takePhoto(),im=await createImageBitmap(b);if(Math.max(im.width,im.height)>=Math.max(v.videoWidth,v.videoHeight))return toCanvas(im)}catch(e){}return toCanvas(v)}
 if(matchMedia('(pointer:coarse)').matches){$('#native').hidden=false;document.body.classList.add('touch');$('#start').textContent='⏱️ Foto otomatis (timer)'}
-$('#flipshot').onclick=()=>{shots=shots.map(s=>toCanvas(s,true));openEdit();keep()};
+let balik=false,dariHP=false;try{balik=localStorage.balik=='1'}catch(e){}
+$('#flipshot').onclick=()=>{if(dariHP){balik=!balik;try{localStorage.balik=balik?'1':'0'}catch(e){}}shots=shots.map(s=>toCanvas(s,true));openEdit();keep()};
 $('#native').onclick=()=>{if(!busy)$('#camfile').click()};
-$('#camfile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const u=URL.createObjectURL(f),shot=toCanvas(await load(u),false);URL.revokeObjectURL(u);
+$('#camfile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const u=URL.createObjectURL(f),shot=toCanvas(await load(u),balik);dariHP=true;URL.revokeObjectURL(u);
 if(retake!=null){shots[retake]=shot;endRetake()}else shots.push(shot);
 if(shots.length<frame.slots.length){$('#msg').textContent=`Foto ${shots.length} tersimpan. Ketuk lagi untuk foto ${shots.length+1}.`;return}
 $('#msg').textContent='';openEdit();keep()};
