@@ -1,7 +1,7 @@
 const $=s=>document.querySelector(s),c=$('#c'),x=c.getContext('2d'),v=$('#v');
 const mk=(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h});
 const load=src=>new Promise((ok,no)=>{const i=new Image;i.onload=()=>ok(i);i.onerror=no;i.src=src});
-let mirror=true,facing='user',frame,shots=[],done=[],placed=[],sel=null,filter=1,busy=false;
+let mirror=true,facing='user',frame,shots=[],done=[],placed=[],sel=null,filter=0,busy=false;
 // [nama, terang, kontras, saturasi, hangat, angkat bayangan]
 const F=[['Asli',1,1,1,0,0],['Glowing',1.03,.98,1.05,4,8,[4,0,2],.78,.3],['Cerah Mulus',1.05,.95,1,2,12,[3,2,3],.8,.4],['Peach',1.03,.97,1.08,12,8,[8,2,-2],.82,.2],['Rosy',1.03,.97,1.06,4,8,[10,-2,6],.82,.25],['Korea',1.05,.93,.95,-4,14,[2,2,6],.8,.35],['Lembut',1.04,.93,1.03,5,10],['Hangat',1.02,1.02,1.08,14,4],['Sejuk',1.02,1.03,.98,-12,4],['Film',1,.92,.82,8,20],['Hitam putih',1.02,1.1,0,0,6],['Y2K',1.08,1.05,1.15,-6,14,[6,-4,14]],['Vintage',.98,.9,.75,22,24],['Pink Dream',1.04,.94,1.02,4,14,[14,-2,8]],['Matcha',1.02,.95,.9,0,14,[-6,10,-6]],['Golden',1.05,1.02,1.12,24,6],['Moody',.9,1.15,.85,-4,6],['Retro 90an',1.02,.9,1.25,12,26,[4,0,-8]],['Cerah',1.12,.98,1.12,2,10]];
 function grade(src,[,b,k,s,w,l,t=[0,0,0],m=.92,soft=0]){if(b==1&&k==1&&s==1&&!w&&!l)m=1;const o=mk(src.width,src.height),g=o.getContext('2d');g.drawImage(src,0,0);const d=g.getImageData(0,0,o.width,o.height),p=d.data;
@@ -49,7 +49,7 @@ $('#msg').textContent='';busy=false;endRetake();openEdit();keep()};
 async function restore(){try{const d=await db('readonly',t=>t.get('sesi'));if(!d)return;const n=all.findIndex(f=>f.name==d.frame);if(n<0)return;
 const copy=async src=>{const im=await load(src),o=mk(im.width,im.height);o.getContext('2d').drawImage(im,0,0);return o};
 frame=all[n];mark($('#frames').children[n]);filter=d.filter;mark($('#filters').children[filter]);shots=await Promise.all(d.shots.map(copy));placed=await Promise.all(d.placed.map(async p=>{const img=await copy(p.src);img.sticker=1;return{...p,img}}));openEdit()}catch(e){}}
-function apply(){done=shots.map(s=>grade(s,F[filter]));draw()}
+function apply(){done=shots.map(s=>grade(cantik(s),F[filter]));draw()}
 function draw(clean){const k=c.width/frame.w;x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
 frame.slots.forEach((r,i)=>{const [a,b,w,h]=r.map(n=>n*k),s=done[i];if(!s)return;const z=Math.max(w/s.width,h/s.height),sw=w/z,sh=h/z;x.drawImage(s,(s.width-sw)/2,(s.height-sh)/2,sw,sh,a,b,w,h)});
 x.drawImage(frame.img,0,0,c.width,c.height);
@@ -84,7 +84,23 @@ if(shots.length<frame.slots.length){$('#msg').textContent=`Foto ${shots.length} 
 $('#msg').textContent='';openEdit();keep()};
 // Cek tiap foto: ulang, balik kiri-kanan, atau lanjut
 function review(shot,i){return new Promise(ok=>{const[,,w,h]=frame.slots[i],box=document.createElement('div'),view=mk(Math.round(w),Math.round(h)),g=view.getContext('2d');box.className='review';
-const paint=()=>{const z=Math.max(view.width/shot.width,view.height/shot.height),sw=view.width/z,sh=view.height/z;g.drawImage(shot,(shot.width-sw)/2,(shot.height-sh)/2,sw,sh,0,0,view.width,view.height)};
+const paint=()=>{const src=cantik(shot),z=Math.max(view.width/shot.width,view.height/shot.height),sw=view.width/z,sh=view.height/z;g.drawImage(src,(shot.width-sw)/2,(shot.height-sh)/2,sw,sh,0,0,view.width,view.height)};
 const btn=(t,fn,c='')=>{const b=document.createElement('button');b.textContent=t;b.className=c;b.onclick=fn;return b},done=v=>{box.remove();ok(v)};
 const row=document.createElement('div');row.className='row';row.append(btn('🔄 Ulang',()=>done(null)),btn('🪞 Balik',()=>{shot=toCanvas(shot,true);paint();if(dariHP){balik=!balik;try{localStorage.balik=balik?'1':'0'}catch(e){}}}),btn(i+1<frame.slots.length?'✅ Lanjut':'✅ Selesai',()=>done(shot),'main'));
 box.append(`Foto ${i+1} dari ${frame.slots.length}`,view,row);paint();document.body.append(box)})}
+// Percantik otomatis: seimbangkan warna, cerahkan sesuai cahaya, haluskan kulit
+let poles=true;const hasil=new WeakMap();
+function cantik(src){if(!poles)return src;if(hasil.has(src))return hasil.get(src);
+const W=src.width,H=src.height,o=mk(W,H),g=o.getContext('2d');g.drawImage(src,0,0);
+const q=mk(W>>2,H>>2);q.getContext('2d').drawImage(src,0,0,q.width,q.height);const b=mk(W,H),bg=b.getContext('2d');bg.drawImage(q,0,0,W,H);
+const d=g.getImageData(0,0,W,H),p=d.data,bl=bg.getImageData(0,0,W,H).data,hist=new Array(256).fill(0),sum=[0,0,0];let n=0;
+for(let i=0;i<p.length;i+=64){hist[(p[i]*3+p[i+1]*6+p[i+2])/10|0]++;for(let j=0;j<3;j++)sum[j]+=p[i+j];n++}
+const batas=f=>{let c=0,v=0;while(v<255&&(c+=hist[v])<n*f)v++;return v};
+const lo=Math.min(batas(.005),35),hi=Math.max(batas(.995),210),avg=(sum[0]+sum[1]+sum[2])/3/n;
+const terang=Math.min(1,Math.max(.68,Math.log(.57)/Math.log(Math.min(.9,Math.max(.1,(avg-lo)/(hi-lo))))));
+const lut=sum.map(s=>{const gain=Math.min(1.08,Math.max(.92,1+((sum[0]+sum[1]+sum[2])/3/s-1)*.5));return Uint8ClampedArray.from({length:256},(_,v)=>255*Math.pow(Math.min(1,Math.max(0,(v*gain-lo)/(hi-lo))),terang))});
+for(let i=0;i<p.length;i+=4){let r=p[i],gr=p[i+1],bb=p[i+2];const cb=128-.169*r-.331*gr+.5*bb,cr=128+.5*r-.419*gr-.081*bb;
+if(cb>77&&cb<127&&cr>133&&cr<173&&Math.abs((r-bl[i])+(gr-bl[i+1])+(bb-bl[i+2]))<60){r+=(bl[i]-r)*.6;gr+=(bl[i+1]-gr)*.6;bb+=(bl[i+2]-bb)*.6}
+p[i]=lut[0][r|0];p[i+1]=lut[1][gr|0];p[i+2]=lut[2][bb|0]}
+g.putImageData(d,0,0);hasil.set(src,o);return o}
+$('#poles').onclick=e=>{poles=!poles;e.target.classList.toggle('on',poles);apply()};
