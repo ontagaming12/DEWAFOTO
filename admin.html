@@ -1,0 +1,14 @@
+<!doctype html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Admin Photobooth</title><link rel="stylesheet" href="style.css">
+<main><h1>Admin</h1><section class="glass"><div class="row"><input id="repo" placeholder="username/nama-repo"><input id="token" type="password" placeholder="Token GitHub"><button id="in" class="main">Masuk</button></div><div id="msg" role="status"></div></section>
+<section class="glass" id="panel" hidden><div class="row"><select id="type"><option value="frames">Template</option><option value="stickers">Stiker</option></select><input type="file" id="file" accept="image/png"><button id="up" class="main">Unggah</button></div><div id="list" class="row"></div></section></main>
+<script>
+const $=s=>document.querySelector(s);let data,sha;
+async function api(path,method='GET',body){const r=await fetch(`https://api.github.com/repos/${$('#repo').value.trim()}/contents/${path}`,{method,cache:'no-store',headers:{Authorization:'Bearer '+$('#token').value.trim()},body:body&&JSON.stringify(body)});if(!r.ok)throw Error('GitHub menolak ('+r.status+'). Cek nama repo dan izin token.');return r.json()}
+const run=fn=>async()=>{$('#msg').textContent='Memproses…';try{await fn()}catch(e){$('#msg').textContent=e.message}};
+async function read(){const f=await api('data.json');sha=f.sha;data=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(f.content.replace(/\n/g,'')),c=>c.charCodeAt(0))))}
+async function write(){const r=await api('data.json','PUT',{message:'Perbarui daftar',sha,content:btoa(JSON.stringify(data))});sha=r.content.sha}
+function show(){$('#list').textContent='';for(const t of['frames','stickers'])data[t].forEach(it=>{const b=document.createElement('button'),i=new Image;i.src=it.local||it.src;i.className='th';b.append(i,'Hapus');b.onclick=run(async()=>{if(b.dataset.ok!='1'){b.dataset.ok='1';b.append(' (klik lagi)');$('#msg').textContent='';return}await read();data[t]=data[t].filter(y=>y.src!=it.src);await write();show();$('#msg').textContent='Dihapus.'});$('#list').append(b)})}
+$('#in').onclick=run(async()=>{await read();$('#panel').hidden=false;show();$('#msg').textContent=''});
+$('#up').onclick=run(async()=>{const f=$('#file').files[0];if(!f)throw Error('Pilih file PNG dulu.');const url=await new Promise(r=>{const d=new FileReader;d.onload=()=>r(d.result);d.readAsDataURL(f)});
+const t=$('#type').value,name=Date.now()+'-'+f.name.replace(/[^\w.-]/g,'_'),src=`assets/${name}`;await api(src,'PUT',{message:'Unggah '+name,content:url.split(',')[1]});await read();data[t].push({name:name.slice(14,-4),src});await write();show();$('#msg').textContent='Terunggah. Muncul di halaman pengguna sekitar 1–2 menit lagi.'});
+</script></html>

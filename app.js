@@ -1,0 +1,53 @@
+const $=s=>document.querySelector(s),c=$('#c'),x=c.getContext('2d'),v=$('#v');
+const mk=(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h});
+const load=src=>new Promise((ok,no)=>{const i=new Image;i.onload=()=>ok(i);i.onerror=no;i.src=src});
+let facing='user',frame,shots=[],done=[],placed=[],sel=null,filter=0,busy=false;
+// [nama, terang, kontras, saturasi, hangat, angkat bayangan]
+const F=[['Asli',1,1,1,0,0],['Lembut',1.04,.93,1.03,5,10],['Hangat',1.02,1.02,1.08,14,4],['Sejuk',1.02,1.03,.98,-12,4],['Film',1,.92,.82,8,20],['Hitam putih',1.02,1.1,0,0,6]];
+function grade(src,[,b,k,s,w,l]){const o=mk(src.width,src.height),g=o.getContext('2d');g.drawImage(src,0,0);const d=g.getImageData(0,0,o.width,o.height),p=d.data;
+for(let i=0;i<p.length;i+=4){const y=.3*p[i]+.59*p[i+1]+.11*p[i+2];for(let j=0;j<3;j++){let n=y+(p[i+j]-y)*s;n=(n*b-128)*k+128+(j==0?w:j==2?-w:0);p[i+j]=n*(1-l/255)+l}}g.putImageData(d,0,0);return o}
+function preset(name,n,color){const o=mk(1200,n==1?1500:1800),g=o.getContext('2d');g.fillStyle=color;g.fillRect(0,0,o.width,o.height);
+const slots=n==1?[[60,60,1080,1240]]:[0,1,2].map(i=>[150,60+i*540,900,510]);slots.forEach(r=>g.clearRect(...r));
+g.fillStyle='#1b1533';g.font='600 60px Outfit,sans-serif';g.textAlign='center';g.fillText('DewaFoto',600,o.height-60);return{name,img:o,slots,w:o.width,h:o.height}}
+// Cari lubang transparan pada template PNG
+function holes(img){const s=Math.min(1,300/Math.max(img.width,img.height)),W=Math.round(img.width*s),H=Math.round(img.height*s),g=mk(W,H).getContext('2d');g.drawImage(img,0,0,W,H);
+const a=g.getImageData(0,0,W,H).data,seen=new Uint8Array(W*H),out=[];
+for(let i=0;i<W*H;i++){if(seen[i]||a[i*4+3]>40)continue;let q=[i],n=0,x0=W,x1=0,y0=H,y1=0;seen[i]=1;
+while(q.length){const p=q.pop(),px=p%W,py=p/W|0;n++;x0=Math.min(x0,px);x1=Math.max(x1,px);y0=Math.min(y0,py);y1=Math.max(y1,py);
+for(const t of[px>0?p-1:-1,px<W-1?p+1:-1,p-W,p+W])if(t>=0&&t<W*H&&!seen[t]&&a[t*4+3]<=40){seen[t]=1;q.push(t)}}
+if(n>W*H*.03)out.push([(x0-1)/s,(y0-1)/s,(x1-x0+3)/s,(y1-y0+3)/s])}
+return out.sort((p,q)=>Math.abs(p[1]-q[1])>20?p[1]-q[1]:p[0]-q[0])}
+function thumb(row,el,label,fn){const b=document.createElement('button');if(el.tagName){el.className='th';el.alt=label;b.append(el)}else b.textContent=el;b.title=label;b.onclick=()=>fn(b);$(row).append(b);return b}
+const mark=b=>{[...b.parentNode.children].forEach(e=>e.classList.toggle('on',e==b))};
+function addFrame(f){const i=new Image;i.src=f.img.toDataURL?f.img.toDataURL():f.img.src;const b=thumb('#frames',i,f.name,b=>{if(busy)return;frame=f;mark(b)});if(!frame){frame=f;mark(b)}}
+async function init(){let data={frames:[],stickers:[]};try{data=await(await fetch('data.json?'+Date.now())).json()}catch(e){}
+for(const f of data.frames){try{const img=await load(f.src),slots=holes(img);if(slots.length)addFrame({name:f.name,img,slots,w:img.width,h:img.height})}catch(e){}}
+addFrame(preset('3 foto putih',3,'#f4f1fb'));addFrame(preset('3 foto pink',3,'#ffc2dc'));addFrame(preset('1 foto biru',1,'#bfeaf5'));
+for(const e of['💖','✨','🌸','🎀','😎','👑','🦋','⭐'])thumb('#stickers',e,e,()=>{const o=mk(200,200),g=o.getContext('2d');g.font='160px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(e,100,112);add(o)});
+for(const s of data.stickers){try{const img=await load(s.src);thumb('#stickers',img.cloneNode(),'Stiker',()=>add(img))}catch(e){}}
+F.forEach((f,i)=>{const b=thumb('#filters',f[0],f[0],b=>{filter=i;mark(b);apply()});if(!i)b.classList.add('on')})}
+async function camera(){v.srcObject?.getTracks().forEach(t=>t.stop());try{v.srcObject=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:1920},height:{ideal:1440}}});v.style.transform=facing=='user'?'scaleX(-1)':'';$('#msg').textContent=''}catch(e){$('#msg').textContent='Kamera belum bisa dibuka. Izinkan akses kamera, atau buka link ini di Chrome/Safari.'}}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+$('#start').onclick=async()=>{if(busy||!frame||!v.videoWidth)return;busy=true;shots=[];
+for(const r of frame.slots){for(let n=3;n;n--){$('#count').textContent=n;await wait(800)}$('#count').textContent='📸';
+const o=mk(v.videoWidth,v.videoHeight),g=o.getContext('2d');if(facing=='user'){g.translate(o.width,0);g.scale(-1,1)}g.drawImage(v,0,0);shots.push(o);await wait(600)}
+$('#count').textContent='';busy=false;placed=[];sel=null;$('#shoot').hidden=true;$('#edit').hidden=false;const k=Math.min(1,2000/Math.max(frame.w,frame.h));c.width=frame.w*k;c.height=frame.h*k;apply()};
+function apply(){done=shots.map(s=>grade(s,F[filter]));draw()}
+function draw(clean){const k=c.width/frame.w;x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
+frame.slots.forEach((r,i)=>{const [a,b,w,h]=r.map(n=>n*k),s=done[i];if(!s)return;const z=Math.max(w/s.width,h/s.height),sw=w/z,sh=h/z;x.drawImage(s,(s.width-sw)/2,(s.height-sh)/2,sw,sh,a,b,w,h)});
+x.drawImage(frame.img,0,0,c.width,c.height);
+for(const s of placed){const h=s.w*s.img.height/s.img.width;x.drawImage(s.img,s.x-s.w/2,s.y-h/2,s.w,h);if(s==sel&&!clean){x.strokeStyle='#ff4fa0';x.lineWidth=c.width/200;x.strokeRect(s.x-s.w/2,s.y-h/2,s.w,h)}}
+$('#tools').hidden=!sel;if(sel)$('#size').value=sel.w/c.width*100}
+function add(img){sel={img,x:c.width/2,y:c.height/2,w:c.width*.25};placed.push(sel);draw()}
+let drag;const pos=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)*c.width/r.width,(e.clientY-r.top)*c.height/r.height]};
+c.onpointerdown=e=>{const[a,b]=pos(e);sel=[...placed].reverse().find(s=>Math.abs(a-s.x)<s.w/2&&Math.abs(b-s.y)<s.w*s.img.height/s.img.width/2)||null;if(sel){drag=[a-sel.x,b-sel.y];c.setPointerCapture(e.pointerId)}draw()};
+c.onpointermove=e=>{if(!drag||!sel)return;const[a,b]=pos(e);sel.x=a-drag[0];sel.y=b-drag[1];draw()};c.onpointerup=c.onpointercancel=()=>drag=null;
+$('#size').oninput=e=>{sel.w=c.width*e.target.value/100;draw()};$('#del').onclick=()=>{placed=placed.filter(s=>s!=sel);sel=null;draw()};
+async function save(list){const files=await Promise.all(list.map(([o,n])=>new Promise(r=>o.toBlob(b=>r(new File([b],n,{type:'image/jpeg'})),'image/jpeg',.95))));
+if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files})){try{await navigator.share({files});return}catch(e){if(e.name=='AbortError')return}}
+for(const f of files){const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();await wait(400)}}
+$('#save').onclick=()=>{draw(true);save([[c,'photobooth.jpg']]);draw()};
+$('#raw').onclick=()=>save(shots.map((s,i)=>[s,`foto-mentah-${i+1}.jpg`]));
+$('#again').onclick=()=>{$('#edit').hidden=true;$('#shoot').hidden=false};
+$('#flip').onclick=()=>{if(busy)return;facing=facing=='user'?'environment':'user';camera()};
+init();camera();
